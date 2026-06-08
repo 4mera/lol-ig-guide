@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JGGuide | LoL ジャングルガイド</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050a12;
+    --surface: #0d1520;
+    --surface2: #111e2e;
+    --border: #1a2e44;
+    --gold: #c8a84b;
+    --gold-light: #f0d078;
+    --blue: #0bc4e3;
+    --blue-dim: #0a8fa3;
+    --red: #e84057;
+    --green: #3bcf8a;
+    --purple: #9b72cf;
+    --text: #c8d0dc;
+    --text-dim: #6a7a8c;
+    --text-bright: #e8eef5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* SCANLINE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(5,10,18,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 56px;
+  }
+
+  .nav-logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .nav-logo span { color: var(--blue); }
+
+  .nav-links {
+    display: flex;
+    gap: 0.2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    padding: 0.4rem 0.8rem;
+    border-radius: 2px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .nav-links a:hover {
+    color: var(--gold);
+    background: rgba(200,168,75,0.08);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(11,196,227,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 20% 80%, rgba(200,168,75,0.05) 0%, transparent 60%);
+  }
+
+  .hero-map {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(5,10,18,0.7), rgba(5,10,18,0.7)),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Crect fill='%230d1520' width='600' height='600'/%3E%3Ccircle cx='300' cy='300' r='200' fill='none' stroke='%231a2e44' stroke-width='2'/%3E%3Ccircle cx='300' cy='300' r='120' fill='none' stroke='%231a2e44' stroke-width='1'/%3E%3Cline x1='100' y1='100' x2='500' y2='500' stroke='%231a2e44' stroke-width='1'/%3E%3Cline x1='500' y1='100' x2='100' y2='500' stroke='%231a2e44' stroke-width='1'/%3E%3C/svg%3E");
+    background-size: 600px;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.4;
+  }
+
+  .hero-badge {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--blue);
+    border: 1px solid var(--blue-dim);
+    padding: 0.3rem 1rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-bright);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    position: relative;
+    animation: fadeDown 0.8s 0.1s ease both;
+  }
+
+  .hero h1 .accent { color: var(--gold); }
+  .hero h1 .accent2 { color: var(--blue); }
+
+  .hero-sub {
+    margin-top: 1rem;
+    font-size: 1rem;
+    color: var(--text-dim);
+    max-width: 480px;
+    position: relative;
+    animation: fadeDown 0.8s 0.2s ease both;
+  }
+
+  .hero-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 2.5rem;
+    position: relative;
+    animation: fadeDown 0.8s 0.3s ease both;
+    justify-content: center;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-family: 'Noto Sans JP', sans-serif;
+    letter-spacing: 0.1em;
+    padding: 0.4rem 0.8rem;
+    border-radius: 2px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .nav-btn:hover {
+    color: var(--gold);
+    background: rgba(200,168,75,0.08);
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.2rem;
+    background: rgba(13,21,32,0.6);
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .toc-item:hover {
+    border-color: var(--gold);
+    background: rgba(200,168,75,0.07);
+  }
+
+  .toc-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+
+  .toc-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-bright);
+  }
+
+  /* FLOAT UI */
+  #float-ui {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
+  #back-top {
+    width: 44px;
+    height: 44px;
+    background: var(--gold);
+    border: none;
+    color: #0a0d12;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    clip-path: polygon(50% 0%, 100% 30%, 100% 100%, 0% 100%, 0% 30%);
+    transition: all 0.2s;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #back-top.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  #back-top:hover {
+    background: var(--gold-light);
+    transform: translateY(-3px);
+  }
+
+  /* SECTIONS */
+  section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+
+  .section-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 0.5rem;
+  }
+
+  .section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    color: var(--text-bright);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .section-title .g { color: var(--gold); }
+  .section-divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    margin-bottom: 2.5rem;
+  }
+
+  /* ROLE CARDS */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .role-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.8rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .role-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    transition: opacity 0.3s;
+  }
+
+  .role-card.top::before { background: linear-gradient(90deg, var(--red), transparent); }
+  .role-card.mid::before { background: linear-gradient(90deg, var(--purple), transparent); }
+  .role-card.bot::before { background: linear-gradient(90deg, var(--blue), transparent); }
+
+  .role-card:hover {
+    border-color: rgba(200,168,75,0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  }
+
+  .role-icon {
+    font-size: 2rem;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .role-card h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .role-card.top h3 { color: var(--red); }
+  .role-card.mid h3 { color: var(--purple); }
+  .role-card.bot h3 { color: var(--blue); }
+
+  .role-card .priority {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 1rem;
+  }
+
+  .role-card p {
+    font-size: 0.88rem;
+    color: var(--text);
+    margin-bottom: 1rem;
+  }
+
+  .tip-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .tip-list li {
+    font-size: 0.85rem;
+    color: var(--text);
+    padding-left: 1.2rem;
+    position: relative;
+  }
+
+  .tip-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-size: 0.7rem;
+    top: 0.15rem;
+  }
+
+  /* WAVE SECTION */
+  .wave-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+
+  .wave-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .wave-card .wave-type {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+  }
+
+  .wave-card .wave-state {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 0.8rem;
+  }
+
+  .wave-card .action {
+    background: rgba(200,168,75,0.08);
+    border-left: 3px solid var(--gold);
+    padding: 0.6rem 0.8rem;
+    font-size: 0.85rem;
+    color: var(--gold-light);
+    margin-bottom: 0.8rem;
+    font-weight: 500;
+  }
+
+  .wave-card p {
+    font-size: 0.83rem;
+    color: var(--text-dim);
+  }
+
+  /* TIMELINE */
+  .timeline {
+    position: relative;
+    margin-top: 2rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 24px;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--gold), var(--blue-dim), transparent);
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+
+  .timeline-dot {
+    width: 50px;
+    height: 50px;
+    min-width: 50px;
+    background: var(--surface2);
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--gold);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    z-index: 1;
+  }
+
+  .timeline-content {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.2rem 1.5rem;
+    flex: 1;
+  }
+
+  .timeline-content h4 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-bright);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4rem;
+  }
+
+  .timeline-content p {
+    font-size: 0.85rem;
+    color: var(--text);
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    margin-bottom: 0.5rem;
+  }
+
+  .tag-gold { background: rgba(200,168,75,0.15); color: var(--gold); border: 1px solid rgba(200,168,75,0.3); }
+  .tag-blue { background: rgba(11,196,227,0.1); color: var(--blue); border: 1px solid rgba(11,196,227,0.2); }
+  .tag-red { background: rgba(232,64,87,0.1); color: var(--red); border: 1px solid rgba(232,64,87,0.2); }
+  .tag-green { background: rgba(59,207,138,0.1); color: var(--green); border: 1px solid rgba(59,207,138,0.2); }
+
+  /* MINDSET CARDS */
+  .mindset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+
+  .mindset-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .mindset-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: rgba(200,168,75,0.15);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+
+  .mindset-card h4 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+
+  .mindset-card p {
+    font-size: 0.83rem;
+    color: var(--text-dim);
+  }
+
+  /* ROUTE SECTION */
+  .route-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    margin-top: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .route-box::after {
+    content: 'ROUTE';
+    position: absolute;
+    right: -1rem;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 4rem;
+    font-weight: 700;
+    color: rgba(200,168,75,0.04);
+    letter-spacing: 0.3em;
+    white-space: nowrap;
+  }
+
+  .route-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    position: relative;
+  }
+
+  .route-step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .route-step-inner {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 0.6rem 1rem;
+    text-align: center;
+    min-width: 100px;
+  }
+
+  .route-step-inner .camp {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .route-step-inner .time {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .route-arrow {
+    color: var(--gold);
+    font-size: 1.2rem;
+    opacity: 0.5;
+  }
+
+  .route-note {
+    margin-top: 1.5rem;
+    background: rgba(11,196,227,0.05);
+    border: 1px solid rgba(11,196,227,0.15);
+    padding: 1rem 1.2rem;
+    font-size: 0.85rem;
+  }
+
+  .route-note strong {
+    color: var(--blue);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  /* ACCORDION */
+  .accordion {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .acc-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .acc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    user-select: none;
+  }
+
+  .acc-header:hover { background: var(--surface2); }
+
+  .acc-header h4 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-bright);
+  }
+
+  .acc-icon {
+    color: var(--gold);
+    font-size: 1.2rem;
+    transition: transform 0.3s;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .acc-item.open .acc-icon { transform: rotate(45deg); }
+
+  .acc-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+
+  .acc-item.open .acc-body { max-height: 600px; }
+
+  .acc-content {
+    padding: 0 1.5rem 1.2rem;
+    font-size: 0.88rem;
+    color: var(--text);
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  .acc-content ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .acc-content ul li {
+    padding-left: 1.2rem;
+    position: relative;
+  }
+
+  .acc-content ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-size: 0.7rem;
+    top: 0.2rem;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin: 3rem 0;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+  }
+
+  /* WARNING BOX */
+  .warn-box {
+    background: rgba(232,64,87,0.06);
+    border: 1px solid rgba(232,64,87,0.2);
+    border-left: 3px solid var(--red);
+    padding: 1rem 1.2rem;
+    margin: 1.5rem 0;
+    font-size: 0.88rem;
+  }
+
+  .warn-box strong {
+    display: block;
+    color: var(--red);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .good-box {
+    background: rgba(59,207,138,0.06);
+    border: 1px solid rgba(59,207,138,0.2);
+    border-left: 3px solid var(--green);
+    padding: 1rem 1.2rem;
+    margin: 1.5rem 0;
+    font-size: 0.88rem;
+  }
+
+  .good-box strong {
+    display: block;
+    color: var(--green);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  /* SECTION BG ALTERNATION */
+  .section-alt {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-alt > section { padding: 4rem 2rem; }
+
+  /* FOOTER */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+  }
+
+  footer .footer-logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.2rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* GLOW PULSE */
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 rgba(200,168,75,0); }
+    50% { box-shadow: 0 0 20px rgba(200,168,75,0.2); }
+  }
+
+  .pulse { animation: pulse-glow 3s ease infinite; }
+
+  /* SCROLL BAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+  /* MOBILE */
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .hero h1 { font-size: 3rem; }
+    .route-steps { flex-direction: column; align-items: flex-start; }
+    .route-arrow { transform: rotate(90deg); }
+  }
+  /* SECTIONS */
+    width: 44px;
+    height: 44px;
+    background: var(--gold);
+    border: none;
+    color: #0a0d12;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    clip-path: polygon(50% 0%, 100% 30%, 100% 100%, 0% 100%, 0% 30%);
+    transition: all 0.2s;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #back-top.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  #back-top:hover {
+    background: var(--gold-light);
+    transform: translateY(-3px);
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">JG<span>Guide</span></div>
+  <ul class="nav-links">
+    <li><button class="nav-btn" onclick="scrollTo('#lanes')">レーン読み</button></li>
+    <li><button class="nav-btn" onclick="scrollTo('#wave')">ウェーブ</button></li>
+    <li><button class="nav-btn" onclick="scrollTo('#route')">ガンク</button></li>
+    <li><button class="nav-btn" onclick="scrollTo('#mindset')">思考法</button></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-map"></div>
+  <div class="hero-badge">League of Legends · JG Beginner Guide</div>
+  <h1><span class="accent">JG</span> の<br><span class="accent2">見方</span>・動き方</h1>
+  <p class="hero-sub">ジャングラーとして勝つために本当に必要なこと。レーンを読み、ウェーブを読み、最適なタイミングで動く。</p>
+  <div class="hero-toc">
+    <button class="toc-item" onclick="scrollTo('#lanes')">
+      <span class="toc-num">01</span>
+      <span class="toc-label">レーンの読み方</span>
+    </button>
+    <button class="toc-item" onclick="scrollTo('#wave')">
+      <span class="toc-num">02</span>
+      <span class="toc-label">ウェーブ</span>
+    </button>
+    <button class="toc-item" onclick="scrollTo('#route')">
+      <span class="toc-num">03</span>
+      <span class="toc-label">ガンクの入り方</span>
+    </button>
+    <button class="toc-item" onclick="scrollTo('#mindset')">
+      <span class="toc-num">04</span>
+      <span class="toc-label">思考法</span>
+    </button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div style="max-width:1100px;margin:0 auto;padding:0 2rem;">
+  <div class="stats-row fade-in">
+    <div class="stat-box">
+      <span class="stat-num">5</span>
+      <div class="stat-label">キャンプ種類</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num">3</span>
+      <div class="stat-label">ガンク対象レーン</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num">15</span>
+      <div class="stat-label">分でレーン戦終了</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num">∞</span>
+      <div class="stat-label">マップ読みの深さ</div>
+    </div>
+  </div>
+</div>
+
+<!-- LANES SECTION -->
+<section id="lanes">
+  <div class="section-label">Chapter 01</div>
+  <h2 class="section-title">レーンの<span class="g">読み方</span></h2>
+  <div class="section-divider"></div>
+  <p style="max-width:640px;font-size:0.9rem;color:var(--text-dim);margin-bottom:0.5rem;">
+    JGとして最初に覚えるべきはレーンを「見る目」。3つのレーンそれぞれに異なる読み方がある。今あなたのレーナーが勝っているか、負けているかで動き方が180度変わる。
+  </p>
+
+  <div class="warn-box fade-in">
+    <strong>⚠ 初心者の失敗パターン</strong>
+    キルできそうなレーンにばかりガンクして、スノーボールできるレーンを無視する。JGはすでに強いところをもっと強くすることが仕事。
+  </div>
+
+  <div class="role-grid">
+    <!-- TOP -->
+    <div id="lane-top" class="role-card top fade-in">
+      <span class="role-icon">🗡️</span>
+      <h3>Top レーン</h3>
+      <div class="priority">優先度：状況次第 / リコール後の圧力源</div>
+      <p>Topは孤立したレーン。ガンクが決まれば大きなアドバンテージになるが、失敗すると遠くて助けに行けない。</p>
+      <ul class="tip-list">
+        <li>Topがプッシュしているとき → ガンクチャンス。タワー下でキル可能</li>
+        <li>Topが負けているとき → リコールでプレートを取られるリスクが高い。早めに救済を</li>
+        <li>Topが強くて勝っている → そっちを触る必要なし。Botに集中する選択も正解</li>
+        <li>グラブとドラゴンの優先度をまず考えてからTopに向かう</li>
+        <li>Topガンク後はドラゴン方面に戻るルートが効率的</li>
+      </ul>
+    </div>
+
+    <!-- MID -->
+    <div id="lane-mid" class="role-card mid fade-in">
+      <span class="role-icon">⚡</span>
+      <h3>Mid レーン</h3>
+      <div class="priority">優先度：高 / マップの中心・最速ローム源</div>
+      <p>Midへのガンクはマップ全体に波及する。Midが強くなると、BotもTopも助けやすくなる。JGの最重要パートナー。</p>
+      <ul class="tip-list">
+        <li>Midが先にプッシュ → 一緒にガンクしてから一緒に動く「デュオ」が強力</li>
+        <li>敵MidがRoamしたら → すぐMidに通知 & カウンタードラゴン or バフを狙う</li>
+        <li>Midのウェーブが溜まっている → リコール後に戻ってきたMidが苦しい。ガンクで状況打開</li>
+        <li>自分のスモールキャンプはMidが取りに来ることも想定してルートを組む</li>
+        <li>Mid-JGのシナジーが試合の勝敗を大きく左右する</li>
+      </ul>
+    </div>
+
+    <!-- BOT -->
+    <div id="lane-bot" class="role-card bot fade-in">
+      <span class="role-icon">🎯</span>
+      <h3>Bot レーン</h3>
+      <div class="priority">優先度：序盤最重要 / ドラゴンと連動</div>
+      <p>BotはドラゴンのすぐそばにあるためJGとの連携が最も強力。序盤のガンクがドラゴンにつながりやすい。</p>
+      <ul class="tip-list">
+        <li>ドラゴンスポーン前後でBotガンクを合わせるのが基本中の基本</li>
+        <li>2v2の状況でアドバンテージがあれば積極的にダイブも視野に</li>
+        <li>BotがB(リコール中)のとき → 敵Botはフリーでウェーブ取れる。ガンクではなくドラゴンに集中</li>
+        <li>Supportがローム(Top or Mid寄り)したら → Botの1v2でガンクチャンス激減。視点を変える</li>
+        <li>Botが2killリードしていたら → ドラゴン→ヘラルド→タワーの順でアドを転換</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- WAVE SECTION -->
+<div class="section-alt">
+<section id="wave">
+  <div class="section-label">Chapter 02</div>
+  <h2 class="section-title">ウェーブで<span class="g">動きを決める</span></h2>
+  <div class="section-divider"></div>
+  <p style="max-width:640px;font-size:0.9rem;color:var(--text-dim);margin-bottom:1rem;">
+    JGが見るべきものはHPだけじゃない。ウェーブの状態こそ「次に何をすべきか」を教えてくれる最大の情報源。ウェーブを読めれば、ガンクが刺さるかどうかも分かる。
+  </p>
+
+  <div class="wave-grid">
+    <div class="wave-card fade-in">
+      <div class="wave-type" style="color:var(--red);">🔴 プッシュ中 (敵側)</div>
+      <div class="wave-state">敵ウェーブが自タワーへ向かっている</div>
+      <div class="action">→ ガンクはNG！まず放置してウェーブリセットを</div>
+      <p>タワー下でガンクしてもレーナーは動けない。ウェーブが戻ってから出直そう。</p>
+    </div>
+
+    <div class="wave-card fade-in">
+      <div class="wave-type" style="color:var(--green);">🟢 プッシュ中 (味方側)</div>
+      <div class="wave-state">味方ウェーブが敵タワーへ向かっている</div>
+      <div class="action">→ 今すぐガンク！レーナーが前に出やすい</div>
+      <p>敵はタワー下に下がりにくい状況。ガンクが成功しやすく、タワーダイブも視野に入る。</p>
+    </div>
+
+    <div class="wave-card fade-in">
+      <div class="wave-type" style="color:var(--gold);">🟡 クラッシュウェーブ</div>
+      <div class="wave-state">ミニオンが大量に溜まって敵タワーに当たっている</div>
+      <div class="action">→ ガンクかドラゴン争いのどちらかを選ぶタイミング</div>
+      <p>レーナーがリコールorローム可能になる瞬間。JGはドラゴンを先に確保してから合流する判断も。</p>
+    </div>
+
+    <div class="wave-card fade-in">
+      <div class="wave-type" style="color:var(--blue);">🔵 フリーズ</div>
+      <div class="wave-state">敵がタワーから離れた位置でウェーブをキープ</div>
+      <div class="action">→ フリーズを割るためのガンクが有効</div>
+      <p>味方がCSを取れない・プレッシャーをかけられない。ガンクで敵をタワーに戻らせてフリーズ解除しよう。</p>
+    </div>
+
+    <div class="wave-card fade-in">
+      <div class="wave-type" style="color:var(--text-dim);">⚪ スローウェーブ</div>
+      <div class="wave-state">ウェーブが拮抗していてゆっくり動いている</div>
+      <div class="action">→ HPと位置情報でガンク判断</div>
+      <p>ウェーブが中立なのでガンクの可否はレーナーのHPと敵の位置次第。ワードも確認しよう。</p>
+    </div>
+
+    <div class="wave-card fade-in">
+      <div class="wave-type" style="color:var(--purple);">🟣 ウェーブが消えた直後</div>
+      <div class="wave-state">クリア直後に次ウェーブが来ていない</div>
+      <div class="action">→ ローム・ドラゴン・ヘラルドへの絶好機</div>
+      <p>レーナーが自由に動けるタイミング。JGと合流してオブジェクト争いか、他レーンへのローム。</p>
+    </div>
+  </div>
+
+  <div class="good-box fade-in" style="margin-top:2rem;">
+    <strong>✅ 上達のコツ</strong>
+    ガンクに行く前に必ず「そのレーンのウェーブはどこにある?」を確認する習慣をつけよう。ウェーブが読めるだけでガンク成功率が劇的に上がる。
+  </div>
+</section>
+</div>
+
+<!-- ROUTE SECTION -->
+<div class="section-alt">
+<section id="route">
+  <div class="section-label">Chapter 03</div>
+  <h2 class="section-title">ガンクの<span class="g">入り方</span></h2>
+  <div class="section-divider"></div>
+  <p style="max-width:640px;font-size:0.9rem;color:var(--text-dim);margin-bottom:0.5rem;">
+    どのレーンにどう入るかで、ガンクの成功率は大きく変わる。ルートより先に「どこから入るか」を意識しよう。
+  </p>
+
+  <div style="margin-top:2rem;">
+    <div class="wave-grid">
+      <div class="wave-card fade-in">
+        <div class="wave-type" style="color:var(--red);">Top への入り方</div>
+        <div class="wave-state">レーナーがプッシュしているとき</div>
+        <div class="action">→ 川から or トリブッシュから挟み打ち</div>
+        <p>Topガンクはレーンが長いので、敵がどこまで前に出ているかが重要。前に出ているほどキルしやすい。</p>
+      </div>
+      <div class="wave-card fade-in">
+        <div class="wave-type" style="color:var(--purple);">Mid への入り方</div>
+        <div class="wave-state">チャンピオンによるが横から挟む</div>
+        <div class="action">→ サイドブッシュ or 川から</div>
+        <p>Midは短いので逃げやすい。CCがあるチャンピオンのとき or 敵が前に出ているときに有効。</p>
+      </div>
+      <div class="wave-card fade-in">
+        <div class="wave-type" style="color:var(--blue);">Bot への入り方</div>
+        <div class="wave-state">ドラゴン側から入るのが基本</div>
+        <div class="action">→ ドラゴンブッシュ or 川ブッシュ</div>
+        <p>Bot2人なのでCC連携が強力。ドラゴン側から入ることで退路を塞ぎやすい。</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- MINDSET SECTION -->
+<section id="mindset">
+  <div class="section-label">Chapter 04</div>
+  <h2 class="section-title">JGの<span class="g">思考法</span></h2>
+  <div class="section-divider"></div>
+  <p style="max-width:640px;font-size:0.9rem;color:var(--text-dim);margin-bottom:2rem;">
+    技術より先に「考え方」を変えることがJG上達の近道。</p>
+
+  <div class="mindset-grid">
+    <div class="mindset-card fade-in">
+      <div class="mindset-num">01</div>
+      <h4>死なないことが最優先</h4>
+      <p>JGが死ぬとキャンプも取れず、ガンクもできず、チームが完全に機能不全に陥る。ガンクのリスクが高いなら引くのが正解。</p>
+    </div>
+    <div class="mindset-card fade-in">
+      <div class="mindset-num">02</div>
+      <h4>常に「次」を考える</h4>
+      <p>キャンプをクリアしながら「次はどこに行く？」を考え続ける。行動が途切れないJGほどLP（ランクポイント）が上がる。</p>
+    </div>
+    <div class="mindset-card fade-in">
+      <div class="mindset-num">03</div>
+      <h4>強いレーンをもっと強く</h4>
+      <p>勝っているレーンにガンクしてさらにアドバンテージを広げるのがJGの正しい動き。負けているレーンを救うのは二の次。</p>
+    </div>
+    <div class="mindset-card fade-in">
+      <div class="mindset-num">04</div>
+      <h4>オブジェクトはキルより価値がある</h4>
+      <p>ドラゴン1体はキル以上の価値を持つことが多い。キルを取ってもドラゴンを取られたら損をしていることがある。</p>
+    </div>
+    <div class="mindset-card fade-in">
+      <div class="mindset-num">05</div>
+      <h4>ミニマップを常に見る</h4>
+      <p>3〜5秒おきにミニマップを見る習慣をつける。敵JGの位置、レーナーのHP、ウェーブの状態がすべて読める。</p>
+    </div>
+    <div class="mindset-card fade-in">
+      <div class="mindset-num">06</div>
+      <h4>無駄な顔出しをしない</h4>
+      <p>視界のない場所にふらっと入るのは死亡フラグ。敵の位置が分かっていないときは慎重に。キャンプクリア中も川や隣のレーンへの視線を意識しよう。</p>
+    </div>
+    <div class="mindset-card fade-in">
+      <div class="mindset-num">07</div>
+      <h4>うろうろしない</h4>
+      <p>「なんとなくマップを歩く」のは最悪の動き。常に目的地を決めてから動く。次の目標が決まっていないなら、キャンプを取りながら考えること。</p>
+    </div>
+    <div class="mindset-card fade-in">
+      <div class="mindset-num">08</div>
+      <h4>失敗を次に活かす</h4>
+      <p>ガンクが刺さらなかった → ウェーブを確認できていたか？ワードをよけたか？毎回「なぜ失敗したか」を1つ言語化するだけで成長速度が変わる。</p>
+    </div>
+  </div>
+
+  <div class="warn-box fade-in" style="margin-top:2.5rem;">
+    <strong>⚠ やってはいけない5つのこと</strong>
+    <ul style="list-style:none;margin-top:0.5rem;display:flex;flex-direction:column;gap:0.4rem;">
+      <li style="padding-left:1.2rem;position:relative;font-size:0.88rem;"><span style="position:absolute;left:0;color:var(--red);">✕</span> ウェーブが敵タワーに当たっているのにガンクする</li>
+      <li style="padding-left:1.2rem;position:relative;font-size:0.88rem;"><span style="position:absolute;left:0;color:var(--red);">✕</span> キャンプをリセットせずに放置する</li>
+      <li style="padding-left:1.2rem;position:relative;font-size:0.88rem;"><span style="position:absolute;left:0;color:var(--red);">✕</span> ガンクを失敗してそのレーンに居続けて2度失敗する</li>
+      <li style="padding-left:1.2rem;position:relative;font-size:0.88rem;"><span style="position:absolute;left:0;color:var(--red);">✕</span> ドラゴン前にファイトして全滅しドラゴンを取られる</li>
+      <li style="padding-left:1.2rem;position:relative;font-size:0.88rem;"><span style="position:absolute;left:0;color:var(--red);">✕</span> チャットで味方を責める（集中力が下がって判断力が落ちる）</li>
+    </ul>
+  </div>
+
+  <div class="good-box fade-in">
+    <strong>✅ 今日から実践できること</strong>
+    <ul style="list-style:none;margin-top:0.5rem;display:flex;flex-direction:column;gap:0.4rem;">
+      <li style="padding-left:1.2rem;position:relative;font-size:0.88rem;"><span style="position:absolute;left:0;color:var(--green);">✓</span> ガンク前に「ウェーブはどこ？」と一言確認してから動く</li>
+      <li style="padding-left:1.2rem;position:relative;font-size:0.88rem;"><span style="position:absolute;left:0;color:var(--green);">✓</span> ドラゴンタイマーをSpaceキーでリセットする癖をつける</li>
+      <li style="padding-left:1.2rem;position:relative;font-size:0.88rem;"><span style="position:absolute;left:0;color:var(--green);">✓</span> 各キャンプをクリアしながら「次はどこ？」と考える</li>
+      <li style="padding-left:1.2rem;position:relative;font-size:0.88rem;"><span style="position:absolute;left:0;color:var(--green);">✓</span> 試合後にリプレイを見て「1つだけ改善点を探す」</li>
+    </ul>
+  </div>
+</section>
+
+<!-- BACK TO TOP -->
+<div id="float-ui">
+  <button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">▲</button>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">JGGuide</div>
+  <p>League of Legends · ジャングル初心者向けガイド</p>
+  <p style="margin-top:0.3rem;color:#3a4a5a;">※ このサイトはコーチング目的で作成された非公式ガイドです。Riot Games公式とは無関係です。</p>
+</footer>
+
+<script>
+  // SECTION SCROLL
+  function scrollTo(id) {
+    const el = document.querySelector(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ACCORDION
+  function toggleAcc(header) {
+    const item = header.closest('.acc-item');
+    item.classList.toggle('open');
+  }
+
+  // SCROLL FADE IN
+  const fadeEls = document.querySelectorAll('.fade-in');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  fadeEls.forEach(el => obs.observe(el));
+
+  // SMOOTH HIGHLIGHT on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  // FLOAT UI VISIBILITY
+  const backTop = document.getElementById('back-top');
+
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY > 300;
+    backTop.classList.toggle('visible', scrolled);
+
+    // nav highlight
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--gold)' : '';
+    });
+  });
+</script>
+</body>
+</html>
